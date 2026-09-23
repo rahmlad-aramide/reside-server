@@ -1,0 +1,21 @@
+import { type Request, type Response, type NextFunction } from "express";
+export declare const listFavourites: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const addFavourite: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const removeFavourite: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const getWaitlistEntry: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const joinWaitlist: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const leaveWaitlist: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const listPropertyWaitlist: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const listPriceAlerts: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const createPriceAlert: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const deletePriceAlert: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const listReviews: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const createReview: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const updateReview: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const deleteReview: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const listServiceTypes: (_req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const createServiceRequest: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const listServiceRequests: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const getServiceRequest: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+export declare const patchServiceStatus: (req: Request, res: Response, next: NextFunction) => Promise<void>;
+//# sourceMappingURL=tenant-ux.controller.d.ts.map

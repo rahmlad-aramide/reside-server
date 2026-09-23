@@ -1,0 +1,1 @@
+{"version":3,"file":"PriceHistory.d.ts","sourceRoot":"","sources":["../../src/entities/PriceHistory.ts"],"names":[],"mappings":"AACA,OAAO,EAAE,UAAU,EAAE,MAAM,iBAAiB,CAAC;AAC7C,OAAO,EAAE,QAAQ,EAAE,MAAM,eAAe,CAAC;AAEzC,qBACa,YAAa,SAAQ,UAAU;IAE1C,UAAU,EAAG,MAAM,CAAC;IAGpB,QAAQ,EAAG,MAAM,CAAC;IAGlB,QAAQ,EAAG,MAAM,CAAC;IAIlB,QAAQ,EAAG,QAAQ,CAAC;CACrB"}

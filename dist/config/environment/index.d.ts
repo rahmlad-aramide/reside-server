@@ -1,0 +1,43 @@
+declare const env: {
+    PORT: number;
+    HOST: string;
+    BASE_URL: string | undefined;
+    ENVIRONMENT: "development" | "production" | "test";
+    getDevBaseUrl(): string | undefined;
+    AUTH: {
+        JWT_SECRET: string;
+        JWT_REFRESH_SECRET: string;
+        JWT_ACCESS_EXPIRES_IN: string;
+        JWT_REFRESH_EXPIRES_IN: string;
+    };
+    ALLOWED_ORIGINS: string;
+    GEMINI_API_KEY: string;
+    DATABASE_URL: string | undefined;
+    DB_USERNAME: string | undefined;
+    DB_PASSWORD: string | undefined;
+    DB_HOST: string | undefined;
+    DB_PORT: number;
+    DB_NAME: string | undefined;
+    DB_SSL: boolean;
+    SESSION_SECRET: string;
+    REDIS_USERNAME: string | undefined;
+    REDIS_PASSWORD: string | undefined;
+    REDIS_HOST: string | undefined;
+    REDIS_PORT: number;
+    PAYSTACK_SECRET_KEY: string;
+    PAYSTACK_PUBLIC_KEY: string;
+    SUPABASE_URL: string;
+    SUPABASE_SERVICE_ROLE_KEY: string;
+    SUPABASE_STORAGE_BUCKET: string;
+    GOOGLE_CLIENT_ID: string;
+    GOOGLE_CLIENT_SECRET: string;
+    FACEBOOK_APP_ID: string;
+    FACEBOOK_APP_SECRET: string;
+    EMAIL_HOST: string;
+    EMAIL_PORT: number;
+    EMAIL_USER: string;
+    EMAIL_PASS: string;
+    SMS_PROVIDER_API_KEY: string;
+};
+export default env;
+//# sourceMappingURL=index.d.ts.map
