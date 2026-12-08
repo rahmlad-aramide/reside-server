@@ -18,6 +18,25 @@ Placeholders: `api.example.com` (backend domain) and `app.example.com` (frontend
 - [x] **Uploads**: Supabase in production, or set `LOCAL_UPLOADS=true` and mount a persistent volume at `/app/uploads` (the container runs as user `node`; make the volume writable by uid 1000). Files are served at `BASE_URL/uploads/...`.
 - [ ] **You still need to**: commit the new files and the `dist/` removal, rotate any real secret from the old `.env`, and keep `.env` files out of git.
 
+## Render (temporary host)
+
+The same code runs on Render (no Docker needed).
+
+- **Build command:** `npm install && npm run build`
+- **Start command:** `npm run migrate && npm start`
+- **Health check path:** `/health`. The server now binds its port before the database connects, so Render's port scan succeeds; `/health` returns 503 until the DB answers.
+- **Env vars:** same table as section 2 (`NODE_ENV=production`, `ALLOWED_ORIGINS`, `JWT_*`, `SESSION_SECRET`, DB settings, Supabase, Paystack, ...). `HOST`/`PORT` can be left unset (Render sets `PORT`).
+- **First admin without a shell** (Render free has no shell): set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12+ chars) on the service. `npm run migrate` creates the admin on the next start **only if no admin exists**. Remove both variables afterwards. Alternative from your machine: `DATABASE_URL=<hosted url> ADMIN_EMAIL=.. ADMIN_PASSWORD=.. node dist/scripts/create-admin.js` after `npm run build`.
+- **Existing hosted database** (tables made earlier by `synchronize` / the old seed, no migration history): the first `npm run migrate` detects this and *baselines* (records the initial migration without running it). That does not add columns the entities gained since. Run `npm run schema:diff` (prints the SQL, changes nothing), review it, then `APPLY=yes npm run schema:diff`. From your machine: `DATABASE_URL=<hosted url> npm run schema:diff` after `npm run build`. Take a backup first.
+- Render free services sleep after inactivity; the first request after that can take about a minute.
+
+### Troubleshooting: `(ENOTFOUND) tenant/user postgres.<ref> not found`
+That message comes from the **Supabase pooler**, not from the app: it does not recognise the user/project in your connection string. Check, in order:
+1. The Supabase project is **not paused** (free projects pause after a week of inactivity; restore it in the dashboard).
+2. Copy the string again from Supabase, **Connect > Session pooler** (host like `aws-0-<region>.pooler.supabase.com`, port 5432, user `postgres.<project-ref>`). A wrong **region in the host** gives exactly this error. Do not use the direct `db.<ref>.supabase.co` host: it is IPv6-only and Render cannot reach it.
+3. The password belongs to this project; if it contains `@ : / # ?` it must be URL-encoded inside `DATABASE_URL`, or use the separate `DB_*` variables instead.
+4. `DATABASE_URL` is set in Render's Environment tab (the log line `injected env (0) from .env` only means there is no `.env` file, which is normal on Render).
+
 ## 1. Postgres (Dokploy database service)
 
 - [ ] Create a **Postgres 17** database in the project (match `docker-compose.yml`).
