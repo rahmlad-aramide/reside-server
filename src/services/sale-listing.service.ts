@@ -8,6 +8,7 @@ import { InspectionBooking, InspectionBookingStatus } from "../entities/Inspecti
 import { ComparableSale } from "../entities/ComparableSale.ts";
 import { Property } from "../entities/Property.ts";
 import { UserRole } from "../entities/User.ts";
+import { In } from "typeorm";
 
 const listingRepo = () => AppDataSource.getRepository(SaleListing);
 const offerRepo = () => AppDataSource.getRepository(PurchaseOffer);
@@ -26,6 +27,43 @@ export const listSaleListingsService = async (page: number, limit: number) => {
     skip: (page - 1) * limit,
     take: limit,
   });
+  return { data, total };
+};
+
+/** Seller view: all of the seller's listings (any status) with live offer figures. */
+export const listMySaleListingsService = async (sellerId: string, page: number, limit: number) => {
+  const [data, total] = await listingRepo().findAndCount({
+    where: { sellerId },
+    relations: { property: true },
+    order: { createdAt: "DESC" },
+    skip: (page - 1) * limit,
+    take: limit,
+  });
+  const offers = data.length ? await offerRepo().find({ where: { saleListingId: In(data.map((l) => l.id)) } }) : [];
+  for (const l of data) {
+    const mine = offers.filter((o) => o.saleListingId === l.id);
+    const open = mine.filter((o) => o.status === OfferStatus.PENDING || o.status === OfferStatus.COUNTERED);
+    const accepted = mine.find((o) => o.status === OfferStatus.ACCEPTED);
+    Object.assign(l, {
+      offerCount: open.length,
+      bestOffer: open.length ? Math.max(...open.map((o) => Number(o.offerAmount))) : null,
+      acceptedOffer: accepted ? { id: accepted.id, amount: Number(accepted.offerAmount), buyerId: accepted.buyerId, updatedAt: accepted.updatedAt } : null,
+    });
+  }
+  return { data, total };
+};
+
+/** Every offer received across the seller's listings, newest first. */
+export const listMyReceivedOffersService = async (sellerId: string, page: number, limit: number) => {
+  const [data, total] = await offerRepo()
+    .createQueryBuilder("o")
+    .innerJoinAndSelect("o.saleListing", "l", "l.sellerId = :sellerId", { sellerId })
+    .innerJoinAndSelect("l.property", "property")
+    .leftJoinAndSelect("o.buyer", "buyer")
+    .orderBy("o.createdAt", "DESC")
+    .skip((page - 1) * limit)
+    .take(limit)
+    .getManyAndCount();
   return { data, total };
 };
 
@@ -147,7 +185,7 @@ export const moderateSaleListingService = async (id: string, status: SaleListing
 export const createInspectionBookingService = async (
   buyerId: string,
   saleListingId: string,
-  params: { scheduledAt: Date; notes?: string },
+  params: { scheduledAt: Date; notes?: string; scope?: string[]; inspector?: string },
 ) => {
   const listing = await listingRepo().findOne({ where: { id: saleListingId } });
   if (!listing) throw Object.assign(new Error("Sale listing not found"), { statusCode: 404 });
@@ -158,8 +196,22 @@ export const createInspectionBookingService = async (
     scheduledAt: params.scheduledAt,
     status: InspectionBookingStatus.PENDING,
     ...(params.notes !== undefined && { notes: params.notes }),
+    ...(params.scope !== undefined && { scope: params.scope }),
+    ...(params.inspector !== undefined && { inspector: params.inspector }),
   } as never) as unknown as InspectionBooking;
   return bookingRepo().save(booking);
+};
+
+export const listMyInspectionBookingsService = async (buyerId: string) =>
+  bookingRepo().find({ where: { buyerId }, relations: { property: true }, order: { scheduledAt: "DESC" }, take: 50 });
+
+export const cancelInspectionBookingService = async (buyerId: string, id: string) => {
+  const booking = await bookingRepo().findOne({ where: { id, buyerId } });
+  if (!booking) throw Object.assign(new Error("Booking not found"), { statusCode: 404 });
+  if (booking.status === InspectionBookingStatus.COMPLETED || booking.status === InspectionBookingStatus.CANCELLED)
+    throw Object.assign(new Error("Booking can no longer be cancelled"), { statusCode: 400 });
+  await bookingRepo().update(id, { status: InspectionBookingStatus.CANCELLED } as never);
+  return bookingRepo().findOne({ where: { id } });
 };
 
 export const listInspectionBookingsService = async (
@@ -211,7 +263,7 @@ export const getOfferService = async (id: string) => {
 export const createOfferService = async (
   buyerId: string,
   saleListingId: string,
-  params: { offerAmount: number; message?: string; expiresAt?: Date },
+  params: { offerAmount: number; message?: string; expiresAt?: Date; offerType?: string; preferredClosing?: string; depositAmount?: number },
 ) => {
   const listing = await listingRepo().findOne({ where: { id: saleListingId } });
   if (!listing) throw Object.assign(new Error("Sale listing not found"), { statusCode: 404 });
@@ -224,6 +276,9 @@ export const createOfferService = async (
     status: OfferStatus.PENDING,
     ...(params.message !== undefined && { message: params.message }),
     ...(params.expiresAt !== undefined && { expiresAt: params.expiresAt }),
+    ...(params.offerType !== undefined && { offerType: params.offerType }),
+    ...(params.preferredClosing !== undefined && { preferredClosing: params.preferredClosing }),
+    ...(params.depositAmount !== undefined && { depositAmount: params.depositAmount }),
   } as never) as unknown as PurchaseOffer;
   return offerRepo().save(offer);
 };
@@ -243,6 +298,9 @@ export const acceptOfferService = async (sellerId: string, id: string) => {
   if (offer.saleListing.sellerId !== sellerId) throw Object.assign(new Error("Access denied"), { statusCode: 403 });
   if (offer.status !== OfferStatus.PENDING && offer.status !== OfferStatus.COUNTERED)
     throw Object.assign(new Error("Offer cannot be accepted in its current state"), { statusCode: 400 });
+
+  const alreadyAccepted = await offerRepo().count({ where: { saleListingId: offer.saleListingId, status: OfferStatus.ACCEPTED } });
+  if (alreadyAccepted > 0) throw Object.assign(new Error("Another offer on this listing has already been accepted"), { statusCode: 409 });
 
   await offerRepo().update(id, { status: OfferStatus.ACCEPTED } as never);
   await listingRepo().update(offer.saleListingId, { status: SaleListingStatus.UNDER_OFFER } as never);
@@ -295,6 +353,8 @@ export const depositEscrowService = async (buyerId: string, offerId: string, amo
   if (!offer) throw Object.assign(new Error("Offer not found"), { statusCode: 404 });
   if (offer.status !== OfferStatus.ACCEPTED) throw Object.assign(new Error("Offer must be accepted before depositing"), { statusCode: 400 });
 
+  if (!Number.isFinite(amount) || amount <= 0) throw Object.assign(new Error("amount must be a positive number"), { statusCode: 422 });
+
   const existing = await escrowRepo().findOne({ where: { offerId } });
   if (existing) throw Object.assign(new Error("Escrow already exists for this offer"), { statusCode: 409 });
 
@@ -309,7 +369,19 @@ export const depositEscrowService = async (buyerId: string, offerId: string, amo
     status: EscrowStatus.FUNDED,
     fundedAt: new Date(),
   } as never) as unknown as Escrow;
-  return escrowRepo().save(escrow);
+  const saved = await escrowRepo().save(escrow);
+
+  // Default release conditions; the deposit itself is already satisfied.
+  const defaults = ["10% Deposit", "Title Verification", "Building Inspection", "Balance Payment", "Title Deed Transfer"];
+  for (const [i, description] of defaults.entries()) {
+    await conditionRepo().save(conditionRepo().create({
+      escrowId: saved.id,
+      description,
+      isMet: i === 0,
+      ...(i === 0 && { metAt: new Date() }),
+    } as never) as never);
+  }
+  return saved;
 };
 
 export const releaseEscrowService = async (sellerId: string, offerId: string) => {

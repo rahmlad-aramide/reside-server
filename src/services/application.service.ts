@@ -1,4 +1,6 @@
+import { In } from "typeorm";
 import { AppDataSource } from "../data-source.ts";
+import { EmploymentProfile } from "../entities/EmploymentProfile.ts";
 import { Application, ApplicationStatus } from "../entities/Application.ts";
 import { ApplicationDocument, ApplicationDocumentType } from "../entities/ApplicationDocument.ts";
 import { Lease, LeaseStatus } from "../entities/Lease.ts";
@@ -96,7 +98,8 @@ export const listApplicationsService = async (
   const qb = appRepo()
     .createQueryBuilder("a")
     .leftJoinAndSelect("a.property", "property")
-    .leftJoinAndSelect("a.unit", "unit");
+    .leftJoinAndSelect("a.unit", "unit")
+    .leftJoinAndSelect("a.tenant", "tenant");
 
   if (role === UserRole.TENANT) {
     qb.where("a.tenantId = :userId", { userId });
@@ -113,14 +116,28 @@ export const listApplicationsService = async (
     .take(limit)
     .getManyAndCount();
 
+  if (role !== UserRole.TENANT) await attachApplicantDetails(data);
   return { data, total };
+};
+
+/** Landlord/agent/admin review: attach each applicant's employment profile and uploaded documents. */
+const attachApplicantDetails = async (apps: Application[]) => {
+  if (!apps.length) return;
+  const employment = await AppDataSource.getRepository(EmploymentProfile).find({ where: { userId: In(apps.map((a) => a.tenantId)) } });
+  const docs = await docRepo().find({ where: { applicationId: In(apps.map((a) => a.id)) }, order: { createdAt: "ASC" } });
+  for (const a of apps) {
+    Object.assign(a, {
+      employment: employment.find((e) => e.userId === a.tenantId) ?? null,
+      documents: docs.filter((d) => d.applicationId === a.id),
+    });
+  }
 };
 
 // ── Get single (role-aware) ───────────────────────────────────────────────────
 export const getApplicationService = async (id: string, userId: string, role: UserRole) => {
   const application = await appRepo().findOne({
     where: { id },
-    relations: { property: true, unit: true },
+    relations: { property: true, unit: true, tenant: true },
   });
   if (!application) throw Object.assign(new Error("Application not found"), { statusCode: 404 });
 
@@ -139,6 +156,7 @@ export const getApplicationService = async (id: string, userId: string, role: Us
     throw Object.assign(new Error("Application not found"), { statusCode: 404 });
   }
 
+  if (!isTenant) await attachApplicantDetails([application]);
   return application;
 };
 
@@ -387,4 +405,20 @@ export const signLeaseService = async (
   }
 
   return leaseRepo().findOne({ where: { id: lease.id } });
+};
+
+// ── Submit (draft -> submitted) ───────────────────────────────────────────────
+export const submitApplicationService = async (id: string, tenantId: string) => {
+  const application = await appRepo().findOne({ where: { id, tenantId } });
+  if (!application) throw Object.assign(new Error("Application not found"), { statusCode: 404 });
+  if (application.status !== ApplicationStatus.DRAFT)
+    throw Object.assign(new Error("Only draft applications can be submitted"), { statusCode: 400 });
+
+  const docs = await docRepo().find({ where: { applicationId: id } });
+  const have = new Set(docs.map((d) => d.type as string));
+  const missing = ["gov_id", "income_proof", "headshot"].filter((t) => !have.has(t));
+  if (missing.length) throw Object.assign(new Error(`Missing documents: ${missing.join(", ")}`), { statusCode: 422 });
+
+  await appRepo().update(id, { status: ApplicationStatus.SUBMITTED, step: 2 } as never);
+  return appRepo().findOne({ where: { id } });
 };

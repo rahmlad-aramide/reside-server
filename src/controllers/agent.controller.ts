@@ -6,6 +6,8 @@ import {
   assignSelfToApplicationService,
   listAgentCommissionsService,
   getAgentCommissionSummaryService,
+  listOpenApplicationsService,
+  listAgentClientsService,
 } from "../services/agent.service.ts";
 
 export const getAgentDashboard = async (req: Request, res: Response, next: NextFunction) => {
@@ -44,5 +46,21 @@ export const getAgentCommissionSummary = async (req: Request, res: Response, nex
   try {
     const data = await getAgentCommissionSummaryService(req.user!.id);
     handleResponse(res, 200, "Commission summary fetched", data);
+  } catch (err) { next(err); }
+};
+
+export const listOpenApplications = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const page = Number(req.query["page"] ?? 1);
+    const limit = Number(req.query["limit"] ?? 20);
+    const { data, total } = await listOpenApplicationsService(page, limit);
+    handleResponse(res, 200, "Open applications fetched", data, { page, limit, total });
+  } catch (err) { next(err); }
+};
+
+export const listAgentClients = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const data = await listAgentClientsService(req.user!.id);
+    handleResponse(res, 200, "Clients fetched", data);
   } catch (err) { next(err); }
 };

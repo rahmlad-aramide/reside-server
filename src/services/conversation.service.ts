@@ -2,7 +2,7 @@ import { AppDataSource } from "../data-source.ts";
 import { Conversation } from "../entities/Conversation.ts";
 import { ConversationParticipant } from "../entities/ConversationParticipant.ts";
 import { Message } from "../entities/Message.ts";
-import { User } from "../entities/User.ts";
+import { User, UserRole } from "../entities/User.ts";
 
 const convRepo = () => AppDataSource.getRepository(Conversation);
 const partRepo = () => AppDataSource.getRepository(ConversationParticipant);
@@ -118,4 +118,19 @@ export const markConversationReadService = async (conversationId: string, userId
   if (!participant) throw Object.assign(new Error("Conversation not found"), { statusCode: 404 });
 
   await partRepo().update(participant.id, { lastReadAt: new Date() } as never);
+};
+
+/**
+ * The "Real Estate Legal Advisor" chat: a normal conversation with the advisor account.
+ * Advisor = user whose email is LEGAL_ADVISOR_EMAIL, else the oldest admin.
+ */
+export const getLegalAdvisorConversationService = async (userId: string) => {
+  const userRepo = AppDataSource.getRepository(User);
+  const email = process.env["LEGAL_ADVISOR_EMAIL"];
+  const advisor = (email ? await userRepo.findOne({ where: { email } }) : null)
+    ?? (await userRepo.findOne({ where: { role: UserRole.ADMIN }, order: { createdAt: "ASC" } }));
+  if (!advisor) throw Object.assign(new Error("No legal advisor is available right now"), { statusCode: 503 });
+  if (advisor.id === userId) throw Object.assign(new Error("You are the legal advisor"), { statusCode: 400 });
+  const conv = await startConversationService(userId, advisor.id);
+  return { conversationId: conv!.id, advisor: { id: advisor.id, firstName: advisor.firstName, lastName: advisor.lastName } };
 };

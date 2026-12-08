@@ -43,6 +43,9 @@ export class User extends BaseEntity {
   @Column({ nullable: true })
   avatarUrl!: string;
 
+  @Column({ type: "jsonb", nullable: true })
+  emergencyContact!: { name?: string; phone?: string; relationship?: string } | null;
+
   @Column({ type: "text", nullable: true })
   bio!: string;
 

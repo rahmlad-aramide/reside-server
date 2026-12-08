@@ -305,6 +305,9 @@ export const deletePhotoService = async (
 };
 
 // ── Floor plans ───────────────────────────────────────────────────────────────
+export const listFloorPlansService = async (propertyId: string) =>
+  floorPlanRepo().find({ where: { propertyId }, order: { createdAt: "ASC" } });
+
 export const attachFloorPlanService = async (
   propertyId: string,
   requesterId: string,

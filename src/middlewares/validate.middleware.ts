@@ -18,7 +18,8 @@ export const validate = (schema: Joi.Schema, target: ValidationTarget = "body") 
       handleResponse(res, 422, "Validation failed", errors);
       return;
     }
-    req[target] = value;
+    // Express 5 exposes req.query as a read-only getter, so assigning to it throws; redefine it instead.
+    Object.defineProperty(req, target, { value, writable: true, configurable: true, enumerable: true });
     next();
   };
 };

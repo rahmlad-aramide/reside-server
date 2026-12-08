@@ -1,4 +1,5 @@
-import { Entity, Column } from "typeorm";
+import { Entity, Column, OneToMany } from "typeorm";
+import type { InspectionPhoto } from "./InspectionPhoto.ts";
 import { BaseEntity } from "./BaseEntity.ts";
 
 export enum InspectionType {
@@ -22,4 +23,7 @@ export class InspectionRoom extends BaseEntity {
 
   @Column({ default: false })
   isComplete!: boolean;
+
+  @OneToMany("InspectionPhoto", "room")
+  photos!: InspectionPhoto[];
 }

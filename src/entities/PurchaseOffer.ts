@@ -34,6 +34,15 @@ export class PurchaseOffer extends BaseEntity {
   @Column({ type: "timestamp", nullable: true })
   expiresAt!: Date;
 
+  @Column({ type: "varchar", nullable: true })
+  offerType!: string;
+
+  @Column({ type: "date", nullable: true })
+  preferredClosing!: string;
+
+  @Column({ type: "bigint", nullable: true })
+  depositAmount!: number;
+
   @ManyToOne(() => SaleListing)
   @JoinColumn({ name: "saleListingId" })
   saleListing!: SaleListing;

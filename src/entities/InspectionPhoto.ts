@@ -1,6 +1,6 @@
 import { Entity, Column, ManyToOne, JoinColumn } from "typeorm";
 import { BaseEntity } from "./BaseEntity.ts";
-import { InspectionRoom } from "./InspectionRoom.ts";
+import type { InspectionRoom } from "./InspectionRoom.ts";
 
 @Entity("inspection_photos")
 export class InspectionPhoto extends BaseEntity {
@@ -13,7 +13,7 @@ export class InspectionPhoto extends BaseEntity {
   @Column()
   key!: string;
 
-  @ManyToOne(() => InspectionRoom, { onDelete: "CASCADE" })
+  @ManyToOne("InspectionRoom", "photos", { onDelete: "CASCADE" })
   @JoinColumn({ name: "roomId" })
   room!: InspectionRoom;
 }

@@ -10,6 +10,8 @@ import {
   assignSelfToApplication,
   listAgentCommissions,
   getAgentCommissionSummary,
+  listOpenApplications,
+  listAgentClients,
 } from "../controllers/agent.controller.ts";
 
 const router = Router();
@@ -141,6 +143,34 @@ router.post("/assignments", authenticate, requireRole(UserRole.AGENT), validate(
  *                       items:
  *                         $ref: '#/components/schemas/Commission'
  */
+/**
+ * @swagger
+ * /agent/open-applications:
+ *   get:
+ *     summary: Submitted applications that no agent has claimed yet
+ *     tags: [Agent]
+ *     security:
+ *       - BearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Open applications with applicant and property
+ */
+router.get("/open-applications", authenticate, requireRole(UserRole.AGENT), listOpenApplications);
+
+/**
+ * @swagger
+ * /agent/clients:
+ *   get:
+ *     summary: Landlords and tenants on the agent's applications
+ *     tags: [Agent]
+ *     security:
+ *       - BearerAuth: []
+ *     responses:
+ *       200:
+ *         description: "{ landlords, tenants }"
+ */
+router.get("/clients", authenticate, requireRole(UserRole.AGENT), listAgentClients);
+
 router.get("/commissions", authenticate, requireRole(UserRole.AGENT), listAgentCommissions);
 
 /**

@@ -6,6 +6,7 @@ import {
   getConversationService,
   sendMessageService,
   markConversationReadService,
+  getLegalAdvisorConversationService,
 } from "../services/conversation.service.ts";
 
 const param = (req: Request, key: string): string => req.params[key] as string;
@@ -44,5 +45,11 @@ export const markConversationRead = async (req: Request, res: Response, next: Ne
   try {
     await markConversationReadService(param(req, "id"), req.user!.id);
     handleResponse(res, 200, "Marked as read", null);
+  } catch (err) { next(err); }
+};
+
+export const getLegalAdvisorConversation = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    handleResponse(res, 200, "Legal advisor conversation", await getLegalAdvisorConversationService(req.user!.id));
   } catch (err) { next(err); }
 };

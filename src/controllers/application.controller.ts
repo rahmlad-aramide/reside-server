@@ -16,6 +16,7 @@ import {
   getLeaseForApplicationService,
   signLeaseService,
 } from "../services/application.service.ts";
+import { submitApplicationService } from "../services/application.service.ts";
 import { getPropertyApplicationsService } from "../services/lease.service.ts";
 
 const param = (req: Request, key: string): string => req.params[key] as string;
@@ -207,4 +208,10 @@ export const getPropertyApplicationsController = async (
   } catch (err) {
     next(err);
   }
+};
+
+export const submitApplication = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    handleResponse(res, 200, "Application submitted", await submitApplicationService(param(req, "id"), req.user!.id));
+  } catch (err) { next(err); }
 };

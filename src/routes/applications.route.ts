@@ -12,6 +12,7 @@ import {
   withdrawApplication,
   patchApplicationStatus,
   sendWelcomePack,
+  submitApplication,
   addDocument,
   listDocuments,
   deleteDocument,
@@ -353,6 +354,23 @@ router.patch("/:id/status", authenticate, validate(patchApplicationStatusSchema)
  *             schema:
  *               $ref: '#/components/schemas/SuccessResponse'
  */
+/**
+ * @swagger
+ * /applications/{id}/submit:
+ *   post:
+ *     summary: Submit a draft application for review (requires gov_id, income_proof and headshot documents)
+ *     tags: [Applications]
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - { in: path, name: id, required: true, schema: { type: string } }
+ *     responses:
+ *       200:
+ *         description: Application submitted
+ *       422:
+ *         description: Missing documents
+ */
+router.post("/:id/submit", authenticate, requireRole(UserRole.TENANT), submitApplication);
+
 router.post("/:id/welcome-pack", authenticate, sendWelcomePack);
 
 /**

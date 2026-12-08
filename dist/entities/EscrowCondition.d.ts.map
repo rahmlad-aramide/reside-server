@@ -1,1 +1,0 @@
-{"version":3,"file":"EscrowCondition.d.ts","sourceRoot":"","sources":["../../src/entities/EscrowCondition.ts"],"names":[],"mappings":"AACA,OAAO,EAAE,UAAU,EAAE,MAAM,iBAAiB,CAAC;AAC7C,OAAO,EAAE,MAAM,EAAE,MAAM,aAAa,CAAC;AAErC,qBACa,eAAgB,SAAQ,UAAU;IAE7C,QAAQ,EAAG,MAAM,CAAC;IAGlB,WAAW,EAAG,MAAM,CAAC;IAGrB,KAAK,EAAG,OAAO,CAAC;IAGhB,KAAK,EAAG,IAAI,CAAC;IAIb,MAAM,EAAG,MAAM,CAAC;CACjB"}

@@ -11,6 +11,9 @@ export class CommunityNotice extends BaseEntity {
   @Column({ nullable: true })
   propertyId!: string;
 
+  @Column({ type: "varchar", nullable: true })
+  category!: string;
+
   @Column()
   title!: string;
 

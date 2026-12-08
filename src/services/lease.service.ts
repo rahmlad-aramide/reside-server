@@ -24,7 +24,8 @@ export const listLeasesService = async (
   const qb = leaseRepo()
     .createQueryBuilder("l")
     .leftJoinAndSelect("l.property", "property")
-    .leftJoinAndSelect("l.unit", "unit");
+    .leftJoinAndSelect("l.unit", "unit")
+    .leftJoinAndSelect("l.tenant", "tenant");
 
   if (role === UserRole.TENANT) {
     qb.where("l.tenantId = :userId", { userId });
@@ -46,7 +47,7 @@ export const listLeasesService = async (
 export const getLeaseService = async (id: string, userId: string, role: UserRole) => {
   const lease = await leaseRepo().findOne({
     where: { id },
-    relations: { property: true, unit: true },
+    relations: { property: true, unit: true, landlord: true, application: { agent: true } },
   });
   if (!lease) throw Object.assign(new Error("Lease not found"), { statusCode: 404 });
 

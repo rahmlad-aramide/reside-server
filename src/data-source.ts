@@ -1,3 +1,5 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import "reflect-metadata";
 import { DataSource } from "typeorm";
 import env from "./config/environment/index.ts";
@@ -54,6 +56,8 @@ import { InspectionBooking } from "./entities/InspectionBooking.ts";
 import { ListingAlert } from "./entities/ListingAlert.ts";
 import { ComparableSale } from "./entities/ComparableSale.ts";
 import { Announcement } from "./entities/Announcement.ts";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
 
 // When DATABASE_URL is set (Supabase), use it with SSL.
 // Otherwise fall back to individual DB_* vars (local / Docker Postgres).
@@ -128,6 +132,6 @@ export const AppDataSource = new DataSource({
     ComparableSale,
     Announcement,
   ],
-  migrations: ["src/migrations/*.ts"],
+  migrations: [path.join(here, "migrations", `*.${import.meta.url.endsWith(".ts") ? "ts" : "js"}`)],
   subscribers: [],
 });
