@@ -14,6 +14,10 @@ import {
   patchSaleListingStatus,
   listSaleListingOffers,
   createSaleListingOffer,
+  listMyInspectionBookings,
+  listMySaleListings,
+  listMyReceivedOffers,
+  cancelInspectionBooking,
   moderateSaleListing,
   createInspectionBooking,
   listInspectionBookings,
@@ -57,6 +61,62 @@ router.get("/", listSaleListings);
  *       404:
  *         description: Not found
  */
+/**
+ * @swagger
+ * /sale-listings/bookings/mine:
+ *   get:
+ *     summary: List the current user's inspection bookings
+ *     tags: [Sale Listings]
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200:
+ *         description: Inspection bookings
+ */
+router.get("/bookings/mine", authenticate, listMyInspectionBookings);
+
+/**
+ * @swagger
+ * /sale-listings/mine:
+ *   get:
+ *     summary: Seller's own sale listings (all statuses) with offer counts and best offer
+ *     tags: [Sale Listings]
+ *     security:
+ *       - BearerAuth: []
+ *     responses:
+ *       200:
+ *         description: The seller's listings
+ */
+router.get("/mine", authenticate, requireRole(UserRole.LANDLORD), listMySaleListings);
+
+/**
+ * @swagger
+ * /sale-listings/mine/offers:
+ *   get:
+ *     summary: All offers received across the seller's listings
+ *     tags: [Sale Listings]
+ *     security:
+ *       - BearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Offers with buyer and listing/property
+ */
+router.get("/mine/offers", authenticate, requireRole(UserRole.LANDLORD), listMyReceivedOffers);
+
+/**
+ * @swagger
+ * /sale-listings/bookings/{bookingId}/cancel:
+ *   patch:
+ *     summary: Cancel one of the current user's inspection bookings
+ *     tags: [Sale Listings]
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - { in: path, name: bookingId, required: true, schema: { type: string } }
+ *     responses:
+ *       200:
+ *         description: Booking cancelled
+ */
+router.patch("/bookings/:bookingId/cancel", authenticate, cancelInspectionBooking);
+
 router.get("/:id", getSaleListing);
 
 /**

@@ -21,6 +21,7 @@ export const createNoticeService = async (
   params: {
     title: string;
     content: string;
+    category?: string | undefined;
     propertyId?: string | undefined;
     publishedAt?: Date | undefined;
   },
@@ -29,6 +30,7 @@ export const createNoticeService = async (
     authorId,
     title: params.title,
     content: params.content,
+    ...(params.category !== undefined && { category: params.category }),
     ...(params.propertyId !== undefined && { propertyId: params.propertyId }),
     publishedAt: params.publishedAt ?? new Date(),
   } as never) as unknown as CommunityNotice;

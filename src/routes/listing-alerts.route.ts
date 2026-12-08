@@ -1,7 +1,10 @@
 import { Router } from "express";
 import { authenticate } from "../middlewares/auth.middleware.ts";
+import { validate } from "../middlewares/validate.middleware.ts";
+import { createListingAlertSchema, updateListingAlertSchema } from "../validations/listing-alert.validation.ts";
 import {
   listListingAlerts,
+  listAlertMatches,
   createListingAlert,
   updateListingAlert,
   deleteListingAlert,
@@ -22,6 +25,20 @@ const router = Router();
  *         description: Listing alerts
  */
 router.get("/", authenticate, listListingAlerts);
+
+/**
+ * @swagger
+ * /listing-alerts/matches:
+ *   get:
+ *     summary: Newest properties matching any of the user's active alerts
+ *     tags: [Listing Alerts]
+ *     security:
+ *       - BearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Matching properties (max 10, newest first)
+ */
+router.get("/matches", authenticate, listAlertMatches);
 
 /**
  * @swagger
@@ -49,7 +66,7 @@ router.get("/", authenticate, listListingAlerts);
  *       201:
  *         description: Alert created
  */
-router.post("/", authenticate, createListingAlert);
+router.post("/", authenticate, validate(createListingAlertSchema), createListingAlert);
 
 /**
  * @swagger
@@ -68,7 +85,7 @@ router.post("/", authenticate, createListingAlert);
  *       200:
  *         description: Alert updated
  */
-router.put("/:id", authenticate, updateListingAlert);
+router.put("/:id", authenticate, validate(updateListingAlertSchema), updateListingAlert);
 
 /**
  * @swagger

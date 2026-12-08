@@ -52,7 +52,7 @@ export const getMoveInRoomsService = async (leaseId: string, userId: string, rol
   await accessibleLease(leaseId, userId, role);
   const inspection = await moveInRepo().findOne({ where: { leaseId } });
   if (!inspection) throw Object.assign(new Error("Move-in inspection not found"), { statusCode: 404 });
-  return roomRepo().find({ where: { inspectionId: inspection.id, inspectionType: InspectionType.MOVE_IN } });
+  return roomRepo().find({ where: { inspectionId: inspection.id, inspectionType: InspectionType.MOVE_IN }, relations: { photos: true }, order: { createdAt: "ASC" } });
 };
 
 export const createMoveInRoomService = async (leaseId: string, tenantId: string, name: string) => {
@@ -194,7 +194,7 @@ export const getMoveOutRoomsService = async (leaseId: string, userId: string, ro
   await accessibleLease(leaseId, userId, role);
   const record = await moveOutRepo().findOne({ where: { leaseId } });
   if (!record) throw Object.assign(new Error("Move-out record not found"), { statusCode: 404 });
-  return roomRepo().find({ where: { inspectionId: record.id, inspectionType: InspectionType.MOVE_OUT } });
+  return roomRepo().find({ where: { inspectionId: record.id, inspectionType: InspectionType.MOVE_OUT }, relations: { photos: true }, order: { createdAt: "ASC" } });
 };
 
 export const updateMoveOutRoomService = async (

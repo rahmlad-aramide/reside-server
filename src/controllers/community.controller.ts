@@ -27,6 +27,7 @@ export const createNotice = async (req: Request, res: Response, next: NextFuncti
     const data = await createNoticeService(req.user!.id, {
       title: req.body.title as string,
       content: req.body.content as string,
+      category: req.body.category as string | undefined,
       propertyId: req.body.propertyId as string | undefined,
       publishedAt: req.body.publishedAt ? new Date(req.body.publishedAt as string) : undefined,
     });

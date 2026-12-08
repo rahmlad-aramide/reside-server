@@ -17,6 +17,7 @@ import {
   getPriceHistory,
   attachPhotos,
   listPhotos,
+  listFloorPlans,
   deletePhoto,
   attachFloorPlan,
   deleteFloorPlan,
@@ -610,6 +611,24 @@ router.delete("/:id/reviews/:reviewId", authenticate, deleteReview);
  *                         $ref: '#/components/schemas/PropertyPhoto'
  */
 router.get("/:id/photos", listPhotos);
+
+/**
+ * @swagger
+ * /properties/{id}/floor-plans:
+ *   get:
+ *     summary: List floor plans for a property
+ *     tags: [Properties]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Floor plans
+ */
+router.get("/:id/floor-plans", listFloorPlans);
 
 /**
  * @swagger

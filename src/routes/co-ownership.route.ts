@@ -10,6 +10,7 @@ import {
   listGroupMembers,
   addGroupMember,
   removeGroupMember,
+  updateAgreement,
 } from "../controllers/co-ownership.controller.ts";
 
 const router = Router();
@@ -131,6 +132,21 @@ router.patch("/:id/status", authenticate, updateCoOwnershipGroupStatus);
  *       200:
  *         description: Members list
  */
+/**
+ * @swagger
+ * /co-ownership/{id}/agreement:
+ *   patch:
+ *     summary: Save the co-ownership agreement terms (structure, exit, management)
+ *     tags: [Co-Ownership]
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - { in: path, name: id, required: true, schema: { type: string } }
+ *     responses:
+ *       200:
+ *         description: Agreement saved
+ */
+router.patch("/:id/agreement", authenticate, updateAgreement);
+
 router.get("/:id/members", authenticate, listGroupMembers);
 
 /**

@@ -3,6 +3,8 @@ import { handleResponse } from "../utils/response.utils.ts";
 import { SaleListingStatus } from "../entities/SaleListing.ts";
 import { ClosingStep, ClosingStepStatus } from "../entities/ClosingTracker.ts";
 import {
+  listMySaleListingsService,
+  listMyReceivedOffersService,
   listSaleListingsService,
   getSaleListingService,
   getComparableSalesService,
@@ -19,6 +21,8 @@ import {
   listOffersService,
   getOfferService,
   createOfferService,
+  listMyInspectionBookingsService,
+  cancelInspectionBookingService,
   withdrawOfferService,
   acceptOfferService,
   rejectOfferService,
@@ -42,6 +46,24 @@ export const listSaleListings = async (req: Request, res: Response, next: NextFu
     const limit = Number(req.query["limit"] ?? 20);
     const { data, total } = await listSaleListingsService(page, limit);
     handleResponse(res, 200, "Sale listings fetched", data, { page, limit, total });
+  } catch (err) { next(err); }
+};
+
+export const listMySaleListings = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const page = Number(req.query["page"] ?? 1);
+    const limit = Number(req.query["limit"] ?? 20);
+    const { data, total } = await listMySaleListingsService(req.user!.id, page, limit);
+    handleResponse(res, 200, "Your sale listings fetched", data, { page, limit, total });
+  } catch (err) { next(err); }
+};
+
+export const listMyReceivedOffers = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const page = Number(req.query["page"] ?? 1);
+    const limit = Number(req.query["limit"] ?? 50);
+    const { data, total } = await listMyReceivedOffersService(req.user!.id, page, limit);
+    handleResponse(res, 200, "Received offers fetched", data, { page, limit, total });
   } catch (err) { next(err); }
 };
 
@@ -129,6 +151,11 @@ export const createSaleListingOffer = async (req: Request, res: Response, next: 
     };
     if (req.body.message !== undefined) params.message = req.body.message as string;
     if (req.body.expiresAt !== undefined) params.expiresAt = new Date(req.body.expiresAt as string);
+    if (req.body.offerType !== undefined) params.offerType = req.body.offerType as string;
+    if (req.body.preferredClosing !== undefined) params.preferredClosing = req.body.preferredClosing as string;
+    if (req.body.depositAmount !== undefined) params.depositAmount = Number(req.body.depositAmount);
+    if (!Number.isFinite(params.offerAmount) || params.offerAmount <= 0)
+      throw Object.assign(new Error("offerAmount must be a positive number"), { statusCode: 422 });
     const data = await createOfferService(req.user!.id, param(req, "id"), params);
     handleResponse(res, 201, "Offer submitted", data);
   } catch (err) { next(err); }
@@ -147,8 +174,24 @@ export const createInspectionBooking = async (req: Request, res: Response, next:
       scheduledAt: new Date(req.body.scheduledAt as string),
     };
     if (req.body.notes !== undefined) params.notes = req.body.notes as string;
+    if (Array.isArray(req.body.scope)) params.scope = (req.body.scope as unknown[]).map(String);
+    if (req.body.inspector !== undefined) params.inspector = String(req.body.inspector);
+    if (Number.isNaN(params.scheduledAt.getTime()) || params.scheduledAt.getTime() < Date.now())
+      throw Object.assign(new Error("scheduledAt must be a valid future date"), { statusCode: 422 });
     const data = await createInspectionBookingService(req.user!.id, param(req, "id"), params);
     handleResponse(res, 201, "Inspection booked", data);
+  } catch (err) { next(err); }
+};
+
+export const listMyInspectionBookings = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    handleResponse(res, 200, "Inspection bookings fetched", await listMyInspectionBookingsService(req.user!.id));
+  } catch (err) { next(err); }
+};
+
+export const cancelInspectionBooking = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    handleResponse(res, 200, "Inspection cancelled", await cancelInspectionBookingService(req.user!.id, param(req, "bookingId")));
   } catch (err) { next(err); }
 };
 

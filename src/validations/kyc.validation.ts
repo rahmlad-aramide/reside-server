@@ -5,6 +5,7 @@ export const startKycSchema = Joi.object({
 });
 
 export const updatePersonalInfoSchema = Joi.object({
+  role: Joi.string().valid("landlord", "agent", "tenant").required(),
   nin: Joi.string().length(11).required(),
 });
 
@@ -16,6 +17,7 @@ export const updateBusinessInfoSchema = Joi.object({
 });
 
 export const updatePropertyDetailsSchema = Joi.object({
+  role: Joi.string().valid("landlord", "agent", "tenant").required(),
   propertyDetails: Joi.array()
     .items(
       Joi.object({
@@ -30,6 +32,7 @@ export const updatePropertyDetailsSchema = Joi.object({
 });
 
 export const addDocumentSchema = Joi.object({
+  role: Joi.string().valid("landlord", "agent", "tenant").required(),
   type: Joi.string()
     .valid(
       "government_id",
@@ -38,6 +41,7 @@ export const addDocumentSchema = Joi.object({
       "property_title",
       "utility_bill",
       "passport_photo",
+      "proof_of_income",
     )
     .required(),
   url: Joi.string().uri().required(),
