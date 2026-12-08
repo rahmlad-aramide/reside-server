@@ -1,6 +1,7 @@
 import dotenv from "dotenv";
 
-dotenv.config();
+// ENV_FILE lets scripts load an alternate env file (e.g. .env.localdb for the local test DB)
+dotenv.config({ path: process.env.ENV_FILE || ".env" });
 
 const env = {
   PORT: Number(process.env.PORT) || 8080,

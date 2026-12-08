@@ -27,6 +27,12 @@ export class InspectionBooking extends BaseEntity {
   @Column({ type: "text", nullable: true })
   notes!: string;
 
+  @Column({ type: "jsonb", nullable: true })
+  scope!: string[];
+
+  @Column({ type: "varchar", nullable: true })
+  inspector!: string;
+
   @ManyToOne(() => Property)
   @JoinColumn({ name: "propertyId" })
   property!: Property;

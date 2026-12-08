@@ -20,6 +20,7 @@ import {
   getPriceHistoryService,
   attachPhotosService,
   listPhotosService,
+  listFloorPlansService,
   deletePhotoService,
   attachFloorPlanService,
   deleteFloorPlanService,
@@ -189,6 +190,13 @@ export const attachPhotos = async (req: Request, res: Response, next: NextFuncti
   } catch (err) {
     next(err);
   }
+};
+
+export const listFloorPlans = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const plans = await listFloorPlansService(param(req, "id"));
+    handleResponse(res, 200, "Floor plans fetched", plans);
+  } catch (err) { next(err); }
 };
 
 export const listPhotos = async (req: Request, res: Response, next: NextFunction) => {

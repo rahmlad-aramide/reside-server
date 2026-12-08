@@ -1,6 +1,7 @@
 import { AppDataSource } from "../data-source.ts";
 import { CoOwnershipGroup, CoOwnershipStatus } from "../entities/CoOwnershipGroup.ts";
 import { CoOwnershipMember, MemberStatus } from "../entities/CoOwnershipMember.ts";
+import { User } from "../entities/User.ts";
 import { Property } from "../entities/Property.ts";
 
 const groupRepo = () => AppDataSource.getRepository(CoOwnershipGroup);
@@ -70,17 +71,28 @@ export const listGroupMembersService = async (groupId: string) => {
 
 export const addGroupMemberService = async (
   groupId: string,
-  params: { userId: string; ownershipPercent: number; contribution: number },
+  params: { userId?: string; email?: string; ownershipPercent: number; contribution: number },
 ) => {
+  let userId = params.userId;
+  if (!userId && params.email) {
+    const u = await AppDataSource.getRepository(User).findOne({ where: { email: params.email.trim().toLowerCase() } });
+    if (!u) throw Object.assign(new Error("No user with that email"), { statusCode: 404 });
+    userId = u.id;
+  }
+  if (!userId) throw Object.assign(new Error("userId or email is required"), { statusCode: 422 });
+  if (!(params.ownershipPercent > 0 && params.ownershipPercent <= 100)) throw Object.assign(new Error("ownershipPercent must be between 0 and 100"), { statusCode: 422 });
+  if (!(params.contribution >= 0)) throw Object.assign(new Error("contribution must be a non-negative number"), { statusCode: 422 });
   const group = await groupRepo().findOne({ where: { id: groupId } });
   if (!group) throw Object.assign(new Error("Co-ownership group not found"), { statusCode: 404 });
 
+  const dup = await memberRepo().findOne({ where: { groupId, userId } });
+  if (dup) throw Object.assign(new Error("User is already in this group"), { statusCode: 409 });
   const count = await memberRepo().count({ where: { groupId } });
   if (count >= group.maxMembers) throw Object.assign(new Error("Group is at maximum member capacity"), { statusCode: 400 });
 
   const member = memberRepo().create({
     groupId,
-    userId: params.userId,
+    userId,
     ownershipPercent: params.ownershipPercent,
     contribution: params.contribution,
     status: MemberStatus.INVITED,
@@ -92,4 +104,11 @@ export const removeGroupMemberService = async (groupId: string, memberId: string
   const member = await memberRepo().findOne({ where: { id: memberId, groupId } });
   if (!member) throw Object.assign(new Error("Member not found"), { statusCode: 404 });
   await memberRepo().update(memberId, { status: MemberStatus.EXITED } as never);
+};
+
+export const updateAgreementService = async (userId: string, id: string, agreement: { structure?: string; exit?: string; management?: string }) => {
+  const membership = await memberRepo().findOne({ where: { groupId: id, userId, status: MemberStatus.ACTIVE } });
+  if (!membership) throw Object.assign(new Error("Co-ownership group not found or access denied"), { statusCode: 404 });
+  await groupRepo().update(id, { agreement } as never);
+  return groupRepo().findOne({ where: { id }, relations: { property: true } });
 };

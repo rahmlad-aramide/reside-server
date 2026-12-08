@@ -1,4 +1,6 @@
 import { Router } from "express";
+import { AppDataSource } from "../data-source.ts";
+import { Payment, PaymentStatus } from "../entities/Payment.ts";
 import { authenticate } from "../middlewares/auth.middleware.ts";
 import { validate } from "../middlewares/validate.middleware.ts";
 import {
@@ -117,11 +119,24 @@ router.post("/verify", authenticate, validate(verifyPaymentSchema), verifyPaymen
  *         name: year
  *         schema: { type: integer, example: 2025 }
  *     responses:
- *       501:
- *         description: Not yet implemented
+ *       200:
+ *         description: Totals per payment type for the year
  */
-router.get("/tax-summary", authenticate, (_req, res) => {
-  res.status(501).json({ status: 501, message: "Tax summary not yet implemented", data: null });
+router.get("/tax-summary", authenticate, async (req, res, next) => {
+  try {
+    const year = Number(req.query["year"]) || new Date().getFullYear();
+    const rows = await AppDataSource.getRepository(Payment)
+      .createQueryBuilder("p")
+      .select("p.type", "type")
+      .addSelect("COUNT(*)", "count")
+      .addSelect("SUM(p.amount)", "total")
+      .where("p.tenantId = :id AND p.status = :st", { id: req.user!.id, st: PaymentStatus.SUCCESS })
+      .andWhere("EXTRACT(YEAR FROM COALESCE(p.paidAt, p.createdAt)) = :year", { year })
+      .groupBy("p.type")
+      .getRawMany<{ type: string; count: string; total: string }>();
+    const byType = rows.map((r) => ({ type: r.type, count: Number(r.count), total: Number(r.total) }));
+    res.status(200).json({ status: 200, message: "Tax summary", data: { year, totalPaid: byType.reduce((t, r) => t + r.total, 0), byType } });
+  } catch (err) { next(err); }
 });
 
 /**

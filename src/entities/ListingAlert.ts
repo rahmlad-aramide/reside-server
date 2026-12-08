@@ -22,6 +22,12 @@ export class ListingAlert extends BaseEntity {
   @Column({ type: "jsonb", nullable: true })
   propertyTypes!: string[];
 
+  @Column({ nullable: true })
+  titleType!: string;
+
+  @Column({ type: "jsonb", default: () => `'["email"]'` })
+  channels!: string[];
+
   @Column({ default: true })
   isActive!: boolean;
 

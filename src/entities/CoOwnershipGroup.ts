@@ -25,6 +25,9 @@ export class CoOwnershipGroup extends BaseEntity {
   @Column({ type: "enum", enum: CoOwnershipStatus, default: CoOwnershipStatus.FORMING })
   status!: CoOwnershipStatus;
 
+  @Column({ type: "jsonb", nullable: true })
+  agreement!: { structure?: string; exit?: string; management?: string } | null;
+
   @ManyToOne(() => Property)
   @JoinColumn({ name: "propertyId" })
   property!: Property;

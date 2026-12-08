@@ -18,6 +18,7 @@ export const registerDeviceSchema = Joi.object({
 });
 
 export const createNoticeSchema = Joi.object({
+  category: Joi.string().valid("Event", "Info", "Newsletter", "Urgent").optional(),
   title: Joi.string().max(200).required(),
   content: Joi.string().max(10000).required(),
   propertyId: Joi.string().uuid().optional(),

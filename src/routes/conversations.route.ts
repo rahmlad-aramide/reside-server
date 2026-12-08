@@ -8,6 +8,7 @@ import {
   getConversation,
   sendMessage,
   markConversationRead,
+  getLegalAdvisorConversation,
 } from "../controllers/conversation.controller.ts";
 
 const router = Router();
@@ -82,6 +83,19 @@ router.post("/", authenticate, validate(startConversationSchema), startConversat
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
+/**
+ * @swagger
+ * /conversations/legal-advisor:
+ *   get:
+ *     summary: Get (or start) the current user's conversation with the legal advisor
+ *     tags: [Messaging]
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200:
+ *         description: "{ conversationId, advisor }"
+ */
+router.get("/legal-advisor", authenticate, getLegalAdvisorConversation);
+
 router.get("/:id", authenticate, getConversation);
 
 /**

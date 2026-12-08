@@ -7,6 +7,11 @@ export const updateProfileSchema = Joi.object({
   phone: Joi.string().pattern(/^\+?[0-9]{7,15}$/).optional(),
   bio: Joi.string().max(500).optional(),
   avatarUrl: Joi.string().uri().optional(),
+  emergencyContact: Joi.object({
+    name: Joi.string().max(100).allow(""),
+    phone: Joi.string().pattern(/^\+?[0-9]{7,15}$/).allow(""),
+    relationship: Joi.string().max(50).allow(""),
+  }).optional(),
 });
 
 export const updateEmploymentSchema = Joi.object({

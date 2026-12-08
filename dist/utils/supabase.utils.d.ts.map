@@ -1,1 +1,0 @@
-{"version":3,"file":"supabase.utils.d.ts","sourceRoot":"","sources":["../../src/utils/supabase.utils.ts"],"names":[],"mappings":"AAQA,eAAO,MAAM,UAAU,GACrB,QAAQ,MAAM,EACd,KAAK,MAAM,EACX,UAAU,MAAM,KACf,OAAO,CAAC;IAAE,GAAG,EAAE,MAAM,CAAC;IAAC,GAAG,EAAE,MAAM,CAAC;IAAC,MAAM,EAAE,MAAM,CAAA;CAAE,CAUtD,CAAC;AAEF,eAAO,MAAM,UAAU,GAAU,KAAK,MAAM,KAAG,OAAO,CAAC,IAAI,CAI1D,CAAC"}

@@ -13,7 +13,7 @@ export const getProfileService = async (id: string) => {
 
 export const updateProfileService = async (
   id: string,
-  data: Partial<Pick<User, "firstName" | "lastName" | "phone" | "bio" | "avatarUrl">>,
+  data: Partial<Pick<User, "firstName" | "lastName" | "phone" | "bio" | "avatarUrl" | "emergencyContact">>,
 ) => {
   await userRepo().update(id, data);
   return userRepo().findOne({ where: { id } });

@@ -9,6 +9,7 @@ import {
   listGroupMembersService,
   addGroupMemberService,
   removeGroupMemberService,
+  updateAgreementService,
 } from "../services/co-ownership.service.ts";
 
 const param = (req: Request, key: string): string => req.params[key] as string;
@@ -64,7 +65,8 @@ export const listGroupMembers = async (req: Request, res: Response, next: NextFu
 export const addGroupMember = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const data = await addGroupMemberService(param(req, "id"), {
-      userId: req.body.userId as string,
+      ...(req.body.userId && { userId: req.body.userId as string }),
+      ...(req.body.email && { email: req.body.email as string }),
       ownershipPercent: Number(req.body.ownershipPercent),
       contribution: Number(req.body.contribution),
     });
@@ -76,5 +78,16 @@ export const removeGroupMember = async (req: Request, res: Response, next: NextF
   try {
     await removeGroupMemberService(param(req, "id"), param(req, "memberId"));
     handleResponse(res, 200, "Member removed", null);
+  } catch (err) { next(err); }
+};
+
+export const updateAgreement = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { structure, exit, management } = req.body as Record<string, unknown>;
+    const agreement: { structure?: string; exit?: string; management?: string } = {};
+    if (typeof structure === "string") agreement.structure = structure;
+    if (typeof exit === "string") agreement.exit = exit;
+    if (typeof management === "string") agreement.management = management;
+    handleResponse(res, 200, "Agreement saved", await updateAgreementService(req.user!.id, param(req, "id"), agreement));
   } catch (err) { next(err); }
 };
