@@ -91,3 +91,5 @@ Agent round: new `GET /agent/open-applications` and `GET /agent/clients`; `/agen
 
 ## Production / Dokploy
 Dockerfile, `/health`, migrations (`npm run migrate`, auto-run on container start), `npm run admin:create`, helmet and an auth rate limit were added. See `../DEPLOYMENT.md` for the full checklist and env vars.
+
+Also: `npm run schema:diff` (prints/applies SQL to bring an older database in line with the entities), and `ADMIN_EMAIL`/`ADMIN_PASSWORD` env vars bootstrap an admin during `npm run migrate` when none exists.

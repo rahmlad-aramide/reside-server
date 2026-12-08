@@ -11,6 +11,7 @@
       "typeorm": "tsx ./node_modules/typeorm/cli.js",
       "migration:generate": "tsc -p . && node ./node_modules/typeorm/cli.js migration:generate -d dist/data-source.js",
       "migrate": "node dist/scripts/migrate.js",
+      "schema:diff": "node dist/scripts/schema-diff.js",
       "admin:create": "node dist/scripts/create-admin.js",
       "lint": "eslint src",
       "db:up": "docker compose -f docker-compose.local.yml up -d --wait",
